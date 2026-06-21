@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Clientes Pro</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial;
+    text-align:center;
+    color:#fff;
+    padding:20px;
+
+    background: linear-gradient(135deg,
+        #0a0a0a,
+        #141414,
+        #1c1c1c,
+        #2a2a2a
+    );
+}
+
+/* CARD */
+.card{
+    background: linear-gradient(135deg,
+        #141414,
+        #1c1c1c,
+        #242424
+    );
+
+    border-radius:18px;
+    padding:18px;
+    margin:18px auto;
+    width:92%;
+    max-width:520px;
+
+    box-shadow:0 8px 25px rgba(0,0,0,0.6);
+    border:1px solid rgba(255,255,255,0.05);
+}
+
+.title{
+    font-size:18px;
+    margin-bottom:10px;
+    color:#fff;
+}
+
+.counter{
+    color:#4ea1ff;
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+/* PROGRESS */
+.progress{
+    height:8px;
+    background:#333;
+    border-radius:20px;
+    overflow:hidden;
+    margin-bottom:12px;
+}
+
+.bar{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#0077ff,#00c6ff);
+}
+
+/* BOLINHAS */
+.bubbles{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:4px;
+    margin-bottom:12px;
+}
+
+.bubble{
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    box-shadow:0 0 6px rgba(0,0,0,0.4);
+}
+
+/* BOTÃO */
+button{
+    padding:10px 12px;
+    margin:4px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    background:#0077ff;
+    color:#fff;
+}
+
+/* CORES AZUIS  VERDE */
+.colors{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:10px 0;
+}
+
+.color{
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    cursor:pointer;
+    border:2px solid #fff;
+    box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+.c1{ background:#0b1b3a; }  /* azul marinho */
+.c2{ background:#123b6e; }  /* azul escuro */
+.c3{ background:#1e5aa8; }  /* azul médio */
+.c4{ background:#2f8fdd; }  /* azul claro */
+.c5{ background:#1dbf73; }  /* verde */
+
+#colorSelected{
+    font-weight:bold;
+    color:#4ea1ff;
+}
+</style>
+</head>
+
+<body>
+
+<h1> Meta Clientes Pro</h1>
+
+<!-- PALETA -->
+<div class="card">
+    <div class="title"> Escolha a cor</div>
+
+    <div class="colors">
+        <div class="color c1" onclick="setColor('#0b1b3a')"></div>
+        <div class="color c2" onclick="setColor('#123b6e')"></div>
+        <div class="color c3" onclick="setColor('#1e5aa8')"></div>
+        <div class="color c4" onclick="setColor('#2f8fdd')"></div>
+        <div class="color c5" onclick="setColor('#1dbf73')"></div>
+    </div>
+
+    <div id="colorSelected">Cor selecionada</div>
+</div>
+
+<!-- TV -->
+<div class="card">
+    <div class="title">Clientes TV </div>
+    <div class="counter" id="counter-tv">0 / 100</div>
+    <div class="progress"><div class="bar" id="bar-tv"></div></div>
+    <div class="bubbles" id="tv"></div>
+
+    <button onclick="add('tv')">+1 Cliente</button>
+    <button onclick="remove('tv')">-1 Remover</button>
+</div>
+
+<!-- CELULAR -->
+<div class="card">
+    <div class="title">Clientes Celular </div>
+    <div class="counter" id="counter-mobile">0 / 100</div>
+    <div class="progress"><div class="bar" id="bar-mobile"></div></div>
+    <div class="bubbles" id="mobile"></div>
+
+    <button onclick="add('mobile')">+1 Cliente</button>
+    <button onclick="remove('mobile')">-1 Remover</button>
+</div>
+
+<!-- PROJETOR -->
+<div class="card">
+    <div class="title">Clientes Projetor </div>
+    <div class="counter" id="counter-projector">0 / 100</div>
+    <div class="progress"><div class="bar" id="bar-projector"></div></div>
+    <div class="bubbles" id="projector"></div>
+
+    <button onclick="add('projector')">+1 Cliente</button>
+    <button onclick="remove('projector')">-1 Remover</button>
+</div>
+
+<script>
+
+const max = 100;
+
+/* DADOS */
+let data = {
+    tv: Number(localStorage.getItem("tv")) || 0,
+    mobile: Number(localStorage.getItem("mobile")) || 0,
+    projector: Number(localStorage.getItem("projector")) || 0
+};
+
+/* CORES */
+let colors = {
+    tv: JSON.parse(localStorage.getItem("colors-tv")) || [],
+    mobile: JSON.parse(localStorage.getItem("colors-mobile")) || [],
+    projector: JSON.parse(localStorage.getItem("colors-projector")) || []
+};
+
+/* COR ATUAL */
+let selectedColor = localStorage.getItem("selectedColor") || "#0b1b3a";
+
+document.getElementById("colorSelected").innerText = "Cor selecionada";
+
+function setColor(color){
+    selectedColor = color;
+    localStorage.setItem("selectedColor", color);
+    document.getElementById("colorSelected").innerText = "Cor: " + color;
+}
+
+/* ADICIONAR */
+function add(type){
+    if(data[type] < max){
+        data[type]++;
+        colors[type].push(selectedColor);
+
+        save(type);
+        render(type);
+    }
+}
+
+/* REMOVER */
+function remove(type){
+    if(data[type] > 0){
+        data[type]--;
+        colors[type].pop();
+
+        save(type);
+        render(type);
+    }
+}
+
+/* SALVAR */
+function save(type){
+    localStorage.setItem(type, data[type]);
+    localStorage.setItem("colors-" + type, JSON.stringify(colors[type]));
+}
+
+/* RENDER */
+function render(type){
+    const container = document.getElementById(type);
+    const counter = document.getElementById("counter-" + type);
+    const bar = document.getElementById("bar-" + type);
+
+    container.innerHTML = "";
+
+    for(let i=0;i<data[type];i++){
+        let div = document.createElement("div");
+        div.classList.add("bubble");
+
+        div.style.background = colors[type][i] || "#1e5aa8";
+
+        container.appendChild(div);
+    }
+
+    counter.innerText = `${data[type]} / ${max}`;
+    bar.style.width = (data[type]/max*100)+"%";
+}
+
+/* INIT */
+render("tv");
+render("mobile");
+render("projector");
+
+</script>
+
+</body>
+</html> Até dia 21 de setembro 
